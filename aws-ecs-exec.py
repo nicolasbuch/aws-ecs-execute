@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timezone
 import inquirer
 from colorama import init, Fore, Style
+from botocore.exceptions import ClientError
 
 # Initialize colorama
 init(autoreset=True)
@@ -29,11 +30,22 @@ def fetch_running_tasks(cluster_name, service_name, region):
 
     print(f"🔍 Fetching running tasks for service '{service_name}' in cluster '{cluster_name}' (region: {region})…")
 
-    task_arns = ecs.list_tasks(
-        cluster=cluster_name,
-        serviceName=service_name,
-        desiredStatus='RUNNING'
-    )['taskArns']
+    try:
+        task_arns = ecs.list_tasks(
+            cluster=cluster_name,
+            serviceName=service_name,
+            desiredStatus='RUNNING'
+        )['taskArns']
+    except ClientError as e:
+        error_code = e.response['Error']['Code']
+        if error_code == 'ClusterNotFoundException':
+            print(f"{Fore.RED}❌ Cluster '{cluster_name}' not found in region '{region}'.{Style.RESET_ALL}")
+            sys.exit(1)
+        elif error_code == 'ServiceNotFoundException':
+            print(f"{Fore.RED}❌ Service '{service_name}' not found in cluster '{cluster_name}'.{Style.RESET_ALL}")
+            sys.exit(1)
+        else:
+            raise
 
     if not task_arns:
         print("❌ No running tasks found.")
