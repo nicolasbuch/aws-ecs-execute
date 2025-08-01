@@ -19,7 +19,7 @@ pip install -r requirements.txt
 
 Add script to `PATH`. This enables you to use it from anywhere (optional, but recommended)
 ```bash
-ln -s $(pwd)/ecs-exec.py /usr/local/bin/ecs-exec
+sudo ln -s $(pwd)/ecs-exec.py /usr/local/bin/ecs-exec
 ```
 
 Dependencies:
