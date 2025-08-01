@@ -9,6 +9,7 @@ from colorama import init, Fore, Style
 # Initialize colorama
 init(autoreset=True)
 
+
 def humanize_time(ts):
     now = datetime.now(timezone.utc)
     delta = now - ts
@@ -21,6 +22,7 @@ def humanize_time(ts):
         return f"{int(minutes / 60)} hrs ago"
     else:
         return f"{int(minutes / 1440)} days ago"
+
 
 def fetch_running_tasks(cluster_name, service_name, region):
     ecs = boto3.client('ecs', region_name=region)
@@ -56,6 +58,7 @@ def fetch_running_tasks(cluster_name, service_name, region):
         })
 
     return task_choices
+
 
 def prompt_user_selection(tasks):
     # Auto-select task if only one
@@ -106,6 +109,7 @@ def prompt_user_selection(tasks):
 
     return selected_task['taskId'], container_name
 
+
 def run_exec(cluster_name, task_id, container_name, region):
     print(f"\n🛰️  Running: {Fore.BLUE}aws ecs execute-command --task {task_id} --container {container_name} (region: {region}){Style.RESET_ALL}\n")
     cmd = [
@@ -118,6 +122,7 @@ def run_exec(cluster_name, task_id, container_name, region):
         "--region", region
     ]
     subprocess.run(cmd)
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -137,6 +142,7 @@ def main():
     tasks = fetch_running_tasks(args.cluster, args.service, region)
     task_id, container_name = prompt_user_selection(tasks)
     run_exec(args.cluster, task_id, container_name, region)
+
 
 if __name__ == "__main__":
     main()
